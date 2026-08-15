@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+
+import axiosClient from './utils/axiosClient';
+
 
 function App() {
   // 1. Initialize state from localStorage (or default to empty if nothing is saved)
@@ -45,9 +47,11 @@ function App() {
     formData.append("document", file);
 
     try {
-      const response = await axios.post("http://localhost:5001/api/upload", formData, {
+      
+      const response = await axiosClient.post("/api/upload", formData, {
         headers: { "Content-Type": "multipart/form-data" }
       });
+
       
       setDocumentId(response.data.documentId);
       setMessages([{ role: "ai", text: `Document uploaded successfully! (ID: ${response.data.documentId}). Ask me anything about it.` }]);
@@ -70,7 +74,8 @@ function App() {
     setIsTyping(true);
 
     try {
-      const response = await axios.post("http://localhost:5001/api/chat", {
+
+      const response = await axiosClient.post("/api/chat", {
         message: userMsg,
         userMessage: userMsg, 
         documentId: documentId
